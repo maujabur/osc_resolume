@@ -1,105 +1,158 @@
-# OSC Resolume Controller - ESP32
+# OSC Resolume Controller
 
-Este projeto replica a funcionalidade do programa Python original, mas usando um ESP32 para enviar comandos OSC via WiFi para o Resolume Arena.
+Um controlador OSC (Open Sound Control) para Resolume que funciona tanto em ESP32 quanto em Python, permitindo controle remoto de clips e opacidade via comandos de teclado.
 
-## Funcionalidades
+## 🎯 Funcionalidades
 
-- **Conexão/Desconexão de Clips**: Comandos `1` e `2` para conectar/desconectar
-- **Controle de Opacidade**: Teclas `q` a `[` para controlar opacidade de 0.0 a 1.0
-- **Comunicação Serial**: Todos os comandos são enviados via porta serial
-- **Broadcast UDP**: Envia mensagens OSC via broadcast UDP para a rede
+- **Controle de Conexão**: Conectar/desconectar clips no Resolume
+- **Controle de Opacidade**: Ajustar opacidade de vídeos com escala de 0.0 a 1.0
+- **Múltiplas Plataformas**: Suporte para ESP32 (Arduino) e Python
+- **Modo Broadcast**: Envio de comandos via broadcast UDP para descoberta automática
+- **Sistema de Debug**: Níveis configuráveis de debug para troubleshooting
+- **Interface Serial**: Controle via comandos de teclado simples
 
-## Configuração
+## 🚀 Instalação
 
-### 1. Configurar WiFi
-Edite o arquivo `src/main.cpp` e altere as credenciais WiFi:
+### ESP32 (Arduino)
 
-```cpp
-const char* ssid = "SEU_WIFI_SSID";
-const char* password = "SUA_SENHA_WIFI";
-```
+1. **Pré-requisitos**:
+   - [PlatformIO](https://platformio.org/) instalado
+   - ESP32 (NodeMCU-32S recomendado)
+   - Conexão WiFi
 
-### 2. Configurar IP de Broadcast
-Por padrão, o programa envia para `192.168.8.255:7000`. Altere se necessário:
+2. **Configuração**:
+   ```bash
+   # Clone o repositório
+   git clone <url-do-repositorio>
+   cd osc_resolume
+   
+   # Compile e faça upload
+   pio run --target upload
+   ```
 
-```cpp
-const char* BROADCAST_IP = "192.168.8.255";
-const int PORT = 7000;
-```
+3. **Configuração de Rede**:
+   Edite as configurações em `src/main.cpp`:
+   ```cpp
+   const char* ssid = "SUA_REDE_WIFI";
+   const char* password = "SUA_SENHA";
+   const char* TARGET_IP = "192.168.8.167";  // IP do Resolume
+   ```
 
-### 3. Compilar e Upload
-```bash
-pio run --target upload
-```
+### Python
 
-## Uso
+1. **Pré-requisitos**:
+   - Python 3.6+
+   - Windows (usa `msvcrt` para leitura de teclado)
 
-### Conexão Serial
-Conecte-se à porta serial do ESP32 (115200 baud) e envie os seguintes comandos:
+2. **Instalação**:
+   ```bash
+   # Clone o repositório
+   git clone <url-do-repositorio>
+   cd osc_resolume
+   
+   # Execute o script Python
+   python _code/osc_to_resolume.py
+   ```
 
-### Comandos Disponíveis
+## 🎮 Controles
 
-| Comando | Ação |
-|---------|------|
-| `1` | Conectar clip (enviar 1 para `/composition/layers/1/clips/4/connect`) |
-| `2` | Desconectar clip (enviar 0 para `/composition/layers/1/clips/4/connect`) |
-| `q` | Opacidade 0.0 |
-| `w` | Opacidade 0.1 |
-| `e` | Opacidade 0.2 |
-| `r` | Opacidade 0.3 |
-| `t` | Opacidade 0.4 |
-| `y` | Opacidade 0.5 |
-| `u` | Opacidade 0.6 |
-| `i` | Opacidade 0.7 |
-| `o` | Opacidade 0.8 |
-| `p` | Opacidade 0.9 |
-| `[` | Opacidade 1.0 |
-| `help` | Mostrar ajuda |
+### Comandos Básicos
+- `1` - Conectar clip
+- `2` - Desconectar clip
+- `q` a `[` - Ajustar opacidade (0.0 a 1.0)
+- `ESC` - Sair (apenas Python)
 
-### Exemplo de Uso
-```
-1          # Conectar clip
-q          # Opacidade 0.0
-w          # Opacidade 0.1
-e          # Opacidade 0.2
-...
-[          # Opacidade 1.0
-2          # Desconectar clip
-```
+### Comandos Avançados (ESP32)
+- `help` - Mostrar ajuda
+- `test` - Enviar teste OSC
+- `testall` - Testar portas OSC comuns
+- `mode` - Alternar entre IP específico e broadcast
+- `portXXXX` - Alterar porta (ex: `port7000`)
+- `debugX` - Alterar nível de debug (0-3)
 
-## Endereços OSC
+## ⚙️ Configuração do Resolume
 
-O programa envia mensagens para os seguintes endereços OSC:
+1. **Habilitar OSC**:
+   - Vá em `Preferences` > `OSC`
+   - Marque `Enable OSC`
+   - Configure a porta (padrão: 7000)
 
-- **Conexão**: `/composition/layers/1/clips/4/connect` (integer: 0 ou 1)
-- **Opacidade**: `/composition/layers/1/clips/4/video/opacity` (float: 0.0 a 1.0)
+2. **Endereços OSC**:
+   - Conexão: `/composition/layers/1/clips/4/connect`
+   - Opacidade: `/composition/layers/1/clips/4/video/opacity`
 
-## Estrutura do Projeto
+3. **Ajustar Endereços**:
+   Edite os endereços no código conforme sua configuração do Resolume:
+   ```cpp
+   const char* ADDR_INT = "/composition/layers/1/clips/4/connect";
+   const char* ADDR_FLOAT = "/composition/layers/1/clips/4/video/opacity";
+   ```
+
+## 🔧 Configurações Avançadas
+
+### Modo de Envio
+- **Broadcast**: Envia para `192.168.8.255` (descoberta automática)
+- **IP Específico**: Envia para IP específico do Resolume
+
+### Níveis de Debug (ESP32)
+- `0`: Sem debug
+- `1`: Feedback de comandos enviados
+- `2`: Debug de mensagens OSC
+- `3`: Debug completo
+
+### Portas OSC Comuns
+- 7000 (padrão Resolume)
+- 8000, 9000 (alternativas)
+- 5005, 5006 (TouchDesigner)
+
+## 📁 Estrutura do Projeto
 
 ```
 osc_resolume/
 ├── src/
-│   └── main.cpp          # Código principal
-├── platformio.ini        # Configuração do PlatformIO
-└── README.md             # Este arquivo
+│   └── main.cpp              # Código principal ESP32
+├── _code/
+│   └── osc_to_resolume.py    # Script Python
+├── platformio.ini            # Configuração PlatformIO
+└── README.md                 # Este arquivo
 ```
 
-## Dependências
+## 🐛 Troubleshooting
 
-- ESP32 (NodeMCU-32S)
-- WiFi
-- ArduinoJson (não usado atualmente, mas configurado)
+### ESP32 não conecta ao WiFi
+- Verifique SSID e senha
+- Confirme que a rede está no modo 2.4GHz
+- Verifique se o ESP32 está próximo ao roteador
 
-## Diferenças do Python Original
+### Comandos não chegam ao Resolume
+- Verifique se o OSC está habilitado no Resolume
+- Confirme a porta OSC (padrão: 7000)
+- Teste com `testall` para verificar portas
+- Use modo broadcast se não souber o IP
 
-1. **Entrada**: Serial em vez de teclado
-2. **Plataforma**: ESP32 em vez de PC Windows
-3. **Rede**: WiFi em vez de socket nativo
-4. **Interface**: Comandos de texto em vez de teclas diretas
+### Debug
+- Use `debug3` para debug completo
+- Monitore o Serial Monitor (115200 baud)
+- Verifique os logs de rede
 
-## Troubleshooting
+## 🤝 Contribuição
 
-- **WiFi não conecta**: Verifique SSID e senha
-- **OSC não chega**: Verifique se o Resolume está configurado para receber OSC na porta 7000
-- **Comandos não funcionam**: Verifique se está enviando comandos via serial (115200 baud)
+1. Fork o projeto
+2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
+3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
+4. Push para a branch (`git push origin feature/AmazingFeature`)
+5. Abra um Pull Request
 
+## 📄 Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalhes.
+
+## 🙏 Agradecimentos
+
+- [Resolume](https://resolume.com/) - Software de VJ
+- [PlatformIO](https://platformio.org/) - IDE para microcontroladores
+- Comunidade OSC - Protocolo de comunicação
+
+---
+
+**Desenvolvido para makers e VJs que querem controlar o Resolume de forma criativa!** 🎨✨
